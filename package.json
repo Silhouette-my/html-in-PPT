@@ -1,12 +1,15 @@
 {
   "name": "html-deck",
-  "version": "1.1.0",
-  "description": "Offline HTML presentations with portable screenshot-based PPTX export",
+  "version": "2.3.0",
+  "description": "Offline HTML slide editor, interactive presenter and portable PPTX export",
   "scripts": {
     "export": "node scripts/export_deck.mjs",
     "doctor": "node scripts/doctor.mjs",
     "browser:install": "playwright install chromium --only-shell",
-    "test": "node scripts/test_export_platform.mjs && node scripts/test_runtime.cjs && node scripts/test_shortcuts.cjs && node scripts/test_dualscreen.cjs && node scripts/test_portable_tools.mjs && node scripts/test_windows_present.mjs && node scripts/test_export_pipeline.mjs && node scripts/test_export_features.mjs && node scripts/test_presenter.mjs",
+    "test": "node scripts/test_export_platform.mjs && node scripts/test_runtime.cjs && node scripts/test_shortcuts.cjs && node scripts/test_dualscreen.cjs && node scripts/test_portable_tools.mjs && node scripts/test_windows_present.mjs && node scripts/test_export_pipeline.mjs && node scripts/test_export_features.mjs && node scripts/test_presenter.mjs && npm run test:editor && npm run test:hybrid",
+    "test:hybrid": "node scripts/test_hybrid_validation.mjs && node scripts/test_hybrid.mjs",
+    "example:hybrid": "node scripts/hybrid_example.mjs",
+    "test:editor": "node scripts/test_editor.mjs && node scripts/test_objects.mjs && node scripts/test_layout.mjs && node scripts/test_pages.mjs && node scripts/test_patches.mjs",
     "present": "node scripts/present.mjs"
   },
   "repository": {

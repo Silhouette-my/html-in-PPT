@@ -1,6 +1,6 @@
 ---
 name: html-deck
-description: Create and deliver HTML-first presentations for university classes, seminars, project reports, and defenses, with a synced presenter/audience experience and screenshot-based PPTX with editable speaker notes. Use when users request HTML PPT, 网页幻灯片, HTML slides, or a browser-based pre. Respect requests for HTML-only output.
+description: Create and edit offline HTML presentations, apply scoped object patches, and deliver presenter/audience slides with native notes and screenshot or hybrid editable PPTX. Use for HTML PPT, 网页幻灯片, HTML slides, course presentations and defenses. Respect HTML-only requests.
 ---
 
 # HTML Deck
@@ -12,9 +12,17 @@ description: Create and deliver HTML-first presentations for university classes,
 1. 读取用户给出的主题、材料、时长、受众、语言和提交要求；已有信息不重复询问。材料若为仓库或成果目录，先检查其内容和入口，再基于实际源码、结果和证据组织叙事。主题缺失时才询问主题与材料；时长缺失默认 8 分钟、8–10 页并标明假设。
 2. 先形成适合口述的论证：问题 → 主张 → 证据/方法 → 讨论与局限 → 结论。每页确定一个 takeaway、一种视觉表达和一段讲稿。优先复用用户提供的讲稿；自动补写的讲稿应解释证据、补充口语过渡或提示演示操作，避免逐字复读正文。
 3. 读取 `references/design-guide.md`；涉及逐步内容或交互时也读 `references/interactive-authoring.md`。以 `assets/deck-template.html` 为起点；`python3 scripts/new_deck.py <输出.html>` 只复制模板，仍须替换所有示例内容。
-4. 保留模板放映、快捷键、缩放、导航和工作区功能，按主题设计版式；更新标题、显示的 `.pptx` 名称、页脚与语言。讲稿只在演讲者界面和 PPTX 原生备注中出现，不进入观众画面或截图。不要把 HTML 改扩展名冒充 PPTX。
+4. 按[对象编辑约定](references/editing.md)给每页和可编辑的语义对象分配唯一、稳定的 ID。标注主标题、正文、图片、图形与整体交互组件，保留文流、Grid 或 Flex；只给独立定位元素指定自由布局。更新标题、显示的 `.pptx` 名称、页脚与语言。保留编辑、保存、放映、快捷键、缩放与导航。讲稿不进入观众画面或截图。
 5. 交付前按 [放映指南](references/presenting.md) 检查讲者/观众双窗口、当前交互与下一页预览、讲稿、导航、黑屏及观众窗口重开。按 [双端放映说明](references/presenting.md#windows--macos-快捷键)保留 Mac ⌘Return / ⌘⇧Return 和 Windows F5 / Shift+F5；双屏自动选屏是可选增强，普通 `file://` 放映不依赖服务器。只有确实运行过的环境才报告通过。
 6. 用户要 PPTX 时，读取 `references/pptx-export.md`。首次在仓库安装依赖时执行 `npm ci`、`npm run browser:install`、`npm run doctor`；默认 `npm run export -- --html <成品.html> --output-dir <新目录>`。可按用户需求选择页码或按步骤展开，保持默认一页 HTML 对应一页完整截图。交付 ZIP、PPTX 和 HTML；ZIP 附使用说明。检查截图和备注映射，不手工逐页截图。HTML-only 请求交付 HTML。
+
+用户要求在 PowerPoint 或 WPS 中继续改字、编辑图表或交付可编辑版时，使用 `npm run export -- --html <成品.html> --mode hybrid --auto-version <输出前缀>`。优先使用带标记的独立文字、图片、形状以及模板的表格、条形图结构。查看 `manifest.hybrid` 的对象类型和降级原因，在桌面软件复核换行、遮挡、数据和首页链接。不能把复杂组件的静态图称为原生可编辑图表。用户没有要求混合时保持默认截图导出。
+
+Mac 版 WPS 放映时，默认提醒用户提前用浏览器打开 HTML。需要从首页跳转时，可按[本机放映方法](references/pptx-export.md#在-mac-上用-wps-修改和放映)配对 `--url` 和 `present --port`，说明放映电脑必须运行对应服务，不把回环地址当作可直接分发的网址。修改原生条形图用「图表工具 → 编辑数据」另开的工作簿；保存并重开演示稿，分别核对图表和旁边的独立表格。
+
+## 局部精修
+
+收到选区 JSON 或用户只要求对象级修改时，读取 [v1 补丁规范](references/agent-patches.md)。按当前 revision 与稳定 id 返回 `{version:1,revision,operations:[…]}`。只改指定对象；局部替换优先用 `find` 保留其他样式。需先解锁、转换布局或版本过期时，说明应由用户先做哪一步。不要请求整份文稿、讲稿或图片字节来完成局部文字修改。
 
 ## 交付约定
 
@@ -27,8 +35,8 @@ description: Create and deliver HTML-first presentations for university classes,
 - 自动双屏为可选增强，不作为普通放映的前置条件。先打开观众窗口，再由用户明确点击请求屏幕权限、选择显示器并尝试将观众窗口全屏放置。不得默认获取权限或绕过浏览器限制。只有浏览器不支持 `file://` 屏幕管理能力时才建议运行本机 `npm run present -- --html <文稿.html>`；基础放映不强制服务器。不支持、拒绝权限或全屏失败时，保留手动拖动观众窗口和单屏入口。真实多屏未经现场检查时如实说明。
 - 保留放映中的 B/W 黑白屏、L 激光笔、P 画笔、E 清除本页墨迹。墨迹按页暂存于内存，关闭页面即丢失，不写入下载的 HTML 或打印的 PDF；不声称持久化保存。
 - 观众窗口只显示当前幻灯片，不显示讲稿、演讲者工具或预览；演讲者讲稿不能出现在观众截图或投屏。全屏 API 被阻止时仍可手动窗口放映。不要把全屏 API 成功作为导航的前提。
-- 工作区以 `references/interface-reference.md` 中用户提供的 PowerPoint 网页版截图为视觉基准，保留完整选项卡次序、紧凑功能区、文件下拉菜单和底部备注条。界面使用 PowerPoint 名称和内嵌官方图标，来源见界面参考；未实现的编辑或云服务控件置灰并说明原因，不能显示虚假的登录、云保存或协作状态。实际演示操作必须可用。内容编辑与持久化保存仍未实现；PPTX 通过配套截图导出脚本生成，不将 HTML 文件改扩展名冒充 PPTX。没有同尺寸截图的差异检查，不宣称像素完全一致。
-- 打印每页一张横向幻灯片，显示所有步骤，隐藏工作区、按钮、备注、临时墨迹与黑白屏遮罩，即使放映正在黑屏仍打印全部页面。Canvas/3D 提供有文字说明的 `.static-effect` SVG 替代，预览和打印不依赖运行中的动画。PDF 保留静态内容，交互和动画不会成为 PDF 动画。不要把“浏览器打印”称为原生 PPTX 导出。“下载 HTML”输出原始文稿及完整程序/内嵌资源，不包含临时状态。
+- 保留 PowerPoint 网页版风格的功能区、文件菜单、缩略图和底部备注条，见 `references/interface-reference.md`。编辑时选中组件外框，交互预览及放映时将输入还给组件。保存为新的离线 HTML；PPTX 从这份磁盘副本生成。未支持的命令禁用，不虚构云保存或在线协作。
+- 打印每页一张横向幻灯片，显示所有步骤，隐藏工作区、按钮、备注、临时墨迹与黑白屏遮罩，即使放映正在黑屏仍打印全部页面。Canvas/3D 提供有文字说明的 `.static-effect` SVG 替代，预览和打印不依赖运行中的动画。PDF 保留静态内容。保存 HTML 副本时包含已提交的编辑、完整程序与内嵌资源，不包含临时播放状态。
 - 每个交互元素具备可读名称、焦点态和键盘支持。支持 reduced motion。隐藏页面不得进入 Tab 顺序；快捷键不得截获输入框、可编辑区域或浏览器组合键。
 
 ## 内容结构
@@ -36,12 +44,12 @@ description: Create and deliver HTML-first presentations for university classes,
 每页为独立 `<section class="slide …" data-title="缩略图标题">`，放在 `#deck` 内；每页必须有唯一的主标题。唯一讲稿来源放在该页 `<aside class="speaker-note">…</aside>` 中，使用段落和列表组织讲解、过渡及操作提示。演讲者控制台呈现其结构化内容；PPTX 导出把同一页讲稿写入对应页可编辑的原生备注。
 
 ```html
-<section class="slide" data-title="核心结论">
-  <div class="eyebrow">02 / FINDING</div>
-  <h2>用一句话说出本页结论</h2>
-  <p class="lead">解释这个结论为什么值得听众关注。</p>
+<section class="slide" data-title="核心结论" data-slide-id="finding">
+  <div class="eyebrow" data-object-id="finding-label" data-object-name="章节" data-object-type="text">02 / FINDING</div>
+  <h2 data-slide-title data-object-id="finding-title" data-object-name="主标题" data-object-type="text">用一句话说出本页结论</h2>
+  <p class="lead" data-object-id="finding-lead" data-object-name="导语" data-object-type="text">解释这个结论为什么值得听众关注。</p>
   <!-- 根据主题设计图表、比较、流程或图文布局。 -->
-  <footer class="slide-footer"><span>课程 / 主题</span><span>02</span></footer>
+  <footer class="slide-footer"><span>课程 / 主题</span><span data-page-number>02 / 10</span></footer>
   <aside class="speaker-note">
     <p>口语化解释本页证据及其意义，不复述标题和整段正文。</p>
     <ul>
@@ -52,7 +60,7 @@ description: Create and deliver HTML-first presentations for university classes,
 </section>
 ```
 
-使用自己的语义化 HTML/CSS/SVG 扩展布局。不要把所有页都做成三张卡片。若使用 SVG，提供 title/description 或文字替代，并避免重复 id；缩略图会复制页面。图表必须给出单位、数据来源和实际数值。
+只将自动页码标为 `data-page-number`；内容中的章节号或年份不随排序改变。页和对象的稳定 ID 与顺序无关。按页绑定交互，不让复制页共用全局控件或动画状态。使用语义化 HTML/CSS/SVG 扩展布局。若使用 SVG，提供 title/description 或文字替代，并避免重复 id。图表必须给出单位、数据来源和实际数值。
 
 ## 学术可靠性
 
@@ -69,6 +77,7 @@ description: Create and deliver HTML-first presentations for university classes,
 - 放映：B/W 恢复正常，激光笔和画笔开关正常，逐页墨迹和清除正常；演讲者弹窗当前/下一页/备注/导航同步，计时暂停与重置正常。实际双屏共享另需现场检查。
 - 逐步与交互：点击推进、反向撤回、跨页、直接跳页、逐步开关和重置正常；主控状态同步到观众窗口；控件操作不翻页。检查图表方程与数值、模拟暂停/重置及离开放映后的 rAF 取消、三维拖动/滑块/键盘共享状态。运行 `node scripts/test_runtime.cjs` 验证基础状态机；替换样例页数后相应更新样例结构断言，不删除通用状态机检查。
 - 离线：断网或阻止网络后，从 `file://` 打开，没有请求外部依赖、控制台错误或缺失图片。
+- 精修：双击标题改字、移动一个自由对象并撤销重做；保存、断网重开，检查缩略图、观众视图与从副本导出的画面。不把选择框、墨迹、播放进度或运行时参数写回源文稿。
 - 打印：打印预览只含 slides，一页一张，背景色和文字可读；页面数量等于幻灯片数量。
 - 演讲者/观众：主窗口讲稿可滚动、调字号；当前页交互可用，下一页预览不推进当前页。观众无讲稿且能全屏；操作页码、步骤、黑屏、模型参数、激光笔/批注后检查同步。关闭并重开观众窗口应恢复状态。自动屏幕选择失败时手动拖动仍可演示。
 - PPTX：默认页数/顺序与 HTML 相同，每页一张等比例满页截图、全部步骤可见；截图正文不含讲稿，第一页链接到同目录 HTML。逐页检查原生备注与 HTML 页码对应、中文段落/列表/操作提示保留且可在 PowerPoint 编辑。按步骤导出时检查 source-page/step 映射。移动时 HTML/PPTX 一起移动；PowerPoint 安全提示由用户确认。截图中的模型不能在 PPTX 内运行。

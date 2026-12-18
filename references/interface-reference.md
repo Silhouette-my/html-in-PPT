@@ -17,6 +17,8 @@
 
 ## 外观基准
 
+2.x 的实际编辑状态见[工作区截图](../assets/screenshots/editor.jpg)。蓝色虚线表示自动排版，实线和手柄表示自由对象。格式、排列、图层共用右侧面板；小窗口面板覆盖画布，关闭后可继续编辑。功能区放不下时，用左右箭头或触控板横移。选区与参考线放在画布的同级覆盖层，放映、打印和导出不复制这一层。
+
 - [Use the Simplified Ribbon in PowerPoint for the web](https://support.microsoft.com/en-us/powerpoint/use-the-simplified-ribbon-in-powerpoint-for-the-web)：简化功能区的结构与切换方式。
 - [Link to slides in PowerPoint for the web](https://techcommunity.microsoft.com/blog/microsoft365insiderblog/link-to-slides-in-powerpoint-for-the-web/4407506)：微软官方 2025 年网页版演示图，参考标题行、选项卡、简化功能区、缩略图与灰色画布。
 - [What's new in PowerPoint craft](https://techcommunity.microsoft.com/blog/microsoft_365blog/whats-new-in-powerpoint-craft/4535409)：2026 年桌面版外观参考，用于补充 Fluent 配色、控件及经典功能区的分组层次。
@@ -27,4 +29,4 @@
 - [Start the presentation and see your notes in Presenter view](https://support.microsoft.com/en-us/powerpoint/training/start-the-presentation-and-see-your-notes-in-presenter-view)：演讲者视图的当前页、下一页、备注、计时与双屏使用。
 - [Use keyboard shortcuts to deliver PowerPoint presentations](https://support.microsoft.com/en-us/accessibility/powerpoint/use-keyboard-shortcuts-to-deliver-powerpoint-presentations)：翻页、指定页跳转、黑白屏和指针工具的操作参考。
 
-界面参考 Microsoft PowerPoint，并使用其名称和官方图标；本项目是独立实现。图标来源为 [Microsoft Office CDN](https://res.cdn.office.net/files/fabric-cdn-prod_20251117.001/assets/brand-icons/product/svg/powerpoint_16x1.svg)，以 SVG data URI 内嵌，无运行时网络请求。不显示虚假的 Microsoft 账户或云端保存状态。搜索执行本地可用命令并定位幻灯片；文件菜单提供真实下载、打印、重命名和信息。未实现的编辑、协作和云端功能保留截图位置但禁用，并说明离线浏览模式不支持。浏览器窗口与投屏能力由浏览器提供。
+界面参考 Microsoft PowerPoint 的操作习惯，html-in-PPT 是独立实现。标题栏和浏览器标签使用本项目自绘的幻灯片与代码括号图标，以 SVG data URI 内嵌，无运行时网络请求。搜索执行本地命令并定位幻灯片；文件菜单提供下载、打印、重命名和信息。未提供的云服务保持禁用。本地修改通过下载副本交付，跨 Agent 协作通过可检查的 JSON 补丁完成。

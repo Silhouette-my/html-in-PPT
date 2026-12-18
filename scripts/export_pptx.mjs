@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 import { htmlHyperlink } from './export_platform.mjs';
 
 export const USAGE = 'node scripts/export_pptx.mjs --slides <png-directory> --html <deck.html> --output <new.pptx> [--manifest <json>] [--url <https/http/file-url>]';
-export async function exportPptx(options) {
+export async function exportPptx(options, pages=null) {
+  if (options['--mode'] && options['--mode']!=='screenshot') throw new Error('Hybrid export needs the HTML pipeline, not PNG input.');
   const { default: PptxGenJS } = await import('pptxgenjs');
   const { default: JSZip } = await import('jszip');
   const directory = path.resolve(options['--slides']);
@@ -39,12 +40,18 @@ export async function exportPptx(options) {
   }
   const target = htmlHyperlink(output, htmlPath, options['--url']);
   const { width, height } = images[0];
+  if (pages && (!notes || pages.length!==images.length || width!==1600 || height!==900)) {
+    throw new Error('Hybrid export requires one measured HTML scene and notes per reference screenshot.');
+  }
+  const hybrid = pages ? await import('./hybrid_pptx.mjs') : null;
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: 'SCREENSHOT', width: width / 100, height: height / 100 });
   pptx.layout = 'SCREENSHOT'; pptx.author = 'html-deck'; pptx.subject = 'HTML screenshot presentation';
+  if (pages) pptx.subject='HTML slides with editable PowerPoint objects';
   for (const [index, image] of images.entries()) {
     const slide = pptx.addSlide();
-    slide.addImage({ data: `data:image/png;base64,${image.bytes.toString('base64')}`, x: 0, y: 0, w: width / 100, h: height / 100, altText: image.name,
+    if (pages) hybrid.addHybridSlide(pptx,slide,pages[index]);
+    else slide.addImage({ data: `data:image/png;base64,${image.bytes.toString('base64')}`, x: 0, y: 0, w: width / 100, h: height / 100, altText: image.name,
       ...(index === 0 ? { hyperlink: { url: target, tooltip: '打开交互式 HTML 演示' } } : {}) });
     if (notes) slide.addNotes(notes[index]);
   }
@@ -62,7 +69,16 @@ export async function exportPptx(options) {
       if (!body.test(xml)) throw new Error(`Slide ${index + 1} native notes body was not created.`);
       zip.file(name, xml.replace(body, (_, start, end) => `${start}<a:bodyPr/><a:lstStyle/>${paragraphs}${end}`));
     }
+    if (pages) await hybrid.finishHybrid(zip,pages,target);
     bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+  }
+  if (pages) {
+    const {validateHybrid}=await import('./hybrid_validation.mjs');
+    const validation=await validateHybrid(await JSZip.loadAsync(bytes),{pages,notes,target,width,height});
+    await fs.mkdir(path.dirname(output),{recursive:true});
+    await fs.writeFile(output,bytes,{flag:'wx'});
+    return {output,slides:pages.length,width,height,hyperlink:target,mode:'hybrid',hybrid:validation,
+      fallbacks:pages.reduce((count,p)=>count+p.fallbacks.length,0)};
   }
   const slideFiles = Object.keys(zip.files).filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name));
   if (slideFiles.length !== images.length) throw new Error('PPTX slide count does not match screenshots.');
