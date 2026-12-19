@@ -92,9 +92,19 @@ await workspace('agent',async({page,dir,open,save,object,jump,shot})=>{
   await apply(await patch(chart));assert.equal(await object('evidence-chart').locator('.bar-fill').first().evaluate(el=>el.style.width),'50%');
   await shot('bars');
   await jump(6);await object('model-component').click();await click('quick-params');
-  const k=page.locator('[data-parameter=k]');await k.fill('2.4');await k.press('Tab');
+  const k=page.locator('[data-parameter=k]');
+  const viewport=page.viewportSize(), draftRevision=await current();
+  const frameWidth=await page.locator('#edit-layer .edit-frame').evaluate(el=>el.style.width);
+  await k.fill('2.4');
+  await page.setViewportSize({width:1260,height:780});
+  await page.waitForFunction(width=>document.querySelector('#edit-layer .edit-frame').style.width!==width,frameWidth);
+  assert.ok(await k.evaluate(el=>el===document.activeElement),'resize must preserve parameter focus');
+  assert.equal(await k.inputValue(),'2.4');
+  assert.equal(await current(),draftRevision,'resize must not commit the draft');
+  await page.keyboard.press('Tab');
   assert.equal(await page.inputValue('#model-k'),'2.4');
   assert.equal((await ctx()).objects[0].params.k.value,2.4);
+  await page.setViewportSize(viewport);
   await shot('parameters');
   await click('inspect-close');
   const defaults=[{action:'component',id:'model-component',params:{k:3,mid:1}},

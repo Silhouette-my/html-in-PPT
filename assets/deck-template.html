@@ -2801,6 +2801,9 @@ body.presenting #inspector,body.export-slide #inspector{display:none!important}
     function drawSelection() {
       buttons();
       updateInspector();
+      drawSelectionOverlay();
+    }
+    function drawSelectionOverlay() {
       layer.replaceChildren();
       layer.hidden = !interactive() || (!selection.length && !$('center-guides').checked);
       if (layer.hidden) return;
@@ -3015,7 +3018,9 @@ body.presenting #inspector,body.export-slide #inspector{display:none!important}
     },true);
     on('undo',()=>historyStep(true)); on('redo',()=>historyStep(false));
     on('mode-edit',()=>setMode(true)); on('mode-view',()=>setMode(false));
-    new ResizeObserver(drawSelection).observe(host);
+    // Resizing only changes geometry. Rebuilding inspector inputs here can
+    // blur a draft and re-enter updateDataPanel while it replaces its children.
+    new ResizeObserver(drawSelectionOverlay).observe(host);
     window.addEventListener('beforeprint',leave);
     setMode(true); controls();
     window.htmlDeck.editor=Object.freeze({version:1,get revision(){return revision;},getContext,preview,apply:applyPatch});
