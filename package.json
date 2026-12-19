@@ -23,7 +23,7 @@
   "homepage": "https://github.com/Silhouette-my/html-in-PPT#readme",
   "dependencies": {
     "jszip": "3.10.1",
-    "playwright": "1.58.2",
+    "playwright": "1.66.1",
     "pptxgenjs": "4.0.1"
   },
   "private": true,
